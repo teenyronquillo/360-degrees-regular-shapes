@@ -61,6 +61,8 @@
         let draggableShapes = [];
         let draggingShape = null;
         let startX, startY;
+        let startRotation = 0;
+        let startDragAngle = 0;
         const SHAPE_SIZE = 60; // Size of the polygon
         const ANGLE_MARKER_SIZE = 25; // Size of the colored wedge
 
@@ -202,18 +204,29 @@
             if (draggingShape) {
                 startX = pos.x;
                 startY = pos.y;
-                render();
+                startRotation = draggingShape.rotation;
+                // Calculate the initial angle from the shape's center to the mouse position
+                startDragAngle = Math.atan2(pos.y - draggingShape.y, pos.x - draggingShape.x);
             }
         }
 
         function handleMove(pos) {
             if (draggingShape) {
+                // Translation logic
                 const dx = pos.x - startX;
                 const dy = pos.y - startY;
                 draggingShape.x += dx;
                 draggingShape.y += dy;
+                
+                // Rotation logic
+                const currentDragAngle = Math.atan2(pos.y - draggingShape.y, pos.x - draggingShape.x);
+                const angleDelta = currentDragAngle - startDragAngle;
+                draggingShape.rotation = startRotation + angleDelta;
+                
+                // Update start position for the next frame
                 startX = pos.x;
                 startY = pos.y;
+                
                 render();
             }
         }
